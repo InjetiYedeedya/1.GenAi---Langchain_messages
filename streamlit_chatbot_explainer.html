@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Streamlit Chatbot — Visual Explainer</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0D1117;
+    --surface: #161B22;
+    --border: #21262D;
+    --border2: #30363D;
+    --text: #E6EDF3;
+    --muted: #8B949E;
+    --dim: #484F58;
+    --code: #C9D1D9;
+    --blue: #79C0FF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, #58A6FF, #BC8CFF);
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  header h1 { font-size: 17px; font-weight: 800; color: var(--text); }
+  header p  { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex; gap: 8px; padding: 16px 28px;
+    overflow-x: auto; border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 7px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab:hover { background: var(--border); color: var(--text); }
+  .tab.active { font-weight: 700; }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* VISUAL CARD */
+  .visual-card {
+    border-radius: 16px;
+    padding: 26px;
+    border: 1px solid transparent;
+  }
+
+  /* CODE BLOCK */
+  .code-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .code-header {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--dim);
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .code-line {
+    display: flex;
+    align-items: baseline;
+    padding: 3px 0;
+    border-bottom: 1px solid var(--bg);
+  }
+  .line-num {
+    width: 42px; text-align: right; padding-right: 14px;
+    color: var(--dim); font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0; padding-left: 12px;
+    line-height: 26px;
+  }
+  .line-code {
+    font-size: 12px; color: var(--code);
+    font-family: 'JetBrains Mono', monospace;
+    padding: 3px 16px 3px 0;
+    line-height: 20px;
+    white-space: pre-wrap; word-break: break-all;
+  }
+
+  /* NAV BUTTONS */
+  .nav-row {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-btn {
+    padding: 9px 22px;
+    background: var(--border);
+    border: 1px solid var(--border2);
+    border-radius: 9px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .nav-btn:hover { background: var(--border2); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .page-counter { font-size: 12px; color: var(--dim); }
+
+  /* DIAGRAM ELEMENTS */
+  .box {
+    border-radius: 12px; padding: 14px 18px;
+    text-align: center; min-width: 88px;
+  }
+  .box .icon { font-size: 26px; margin-bottom: 6px; }
+  .box .name { font-size: 11px; font-weight: 700; white-space: pre; }
+  .box .desc { font-size: 10px; color: var(--dim); margin-top: 3px; }
+  .arrow { font-size: 18px; color: var(--dim); align-self: center; }
+
+  .step-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .step-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; flex-shrink: 0;
+  }
+  .step-body {
+    flex: 1; border-radius: 9px; padding: 9px 13px;
+  }
+  .step-body .step-title { font-size: 12px; color: var(--text); }
+  .step-body .step-detail { font-size: 10px; color: var(--dim); font-family: 'JetBrains Mono', monospace; margin-top: 3px; }
+
+  .bubble-demo {
+    background: var(--bg); border-radius: 12px;
+    padding: 14px; border: 1px solid var(--border);
+  }
+  .bubble {
+    display: flex; margin-bottom: 8px;
+  }
+  .bubble-inner {
+    border-radius: 10px; padding: 8px 12px;
+    max-width: 78%; font-size: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .highlight-box {
+    border-radius: 9px; padding: 10px 14px;
+    font-size: 11px; color: var(--muted);
+    text-align: center; line-height: 1.7;
+  }
+
+  .section { display: none; }
+  .section.active { display: flex; flex-direction: column; gap: 20px; animation: fadeUp 0.25s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">💬</div>
+  <div>
+    <h1>Streamlit Chatbot — Visual Explainer</h1>
+    <p>Click any section tab to explore line-by-line</p>
+  </div>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<main id="main"></main>
+
+<script>
+const sections = [
+  {
+    title: "📦 Imports",
+    color: "#6EE7B7",
+    lines: [
+      { n: 1, code: "import streamlit as st" },
+      { n: 2, code: "from dotenv import load_dotenv" },
+      { n: 3, code: "import os" },
+      { n: 4, code: "from langchain_google_genai import ChatGoogleGenerativeAI" },
+    ],
+    visual: `
+      <div style="text-align:center;font-size:13px;color:#8B949E;margin-bottom:14px;">Libraries being loaded into your app</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;">
+        ${[
+          ["🌐","streamlit","Web UI"],
+          ["🔐","dotenv","Secrets"],
+          ["🖥️","os","System"],
+          ["🤖","LangChain\nGemini","AI Model"],
+        ].map(([icon,name,desc])=>`
+          <div class="box" style="background:rgba(110,231,183,0.08);border:1px solid rgba(110,231,183,0.22);">
+            <div class="icon">${icon}</div>
+            <div class="name" style="color:#6EE7B7;">${name}</div>
+            <div class="desc">${desc}</div>
+          </div>`).join("")}
+      </div>
+      <div style="text-align:center;font-size:11px;color:#484F58;">↑ These 4 libraries power the entire chatbot</div>
+    `,
+  },
+  {
+    title: "⚙️ Config",
+    color: "#FDE68A",
+    lines: [
+      { n: 5, code: "load_dotenv()" },
+      { n: 6, code: "os.environ['GOOGLE_API_KEY'] = os.getenv('gemini')" },
+      { n: 7, code: 'st.set_page_config(page_title="Chat bot", page_icon="😎")' },
+    ],
+    visual: `
+      <div style="text-align:center;font-size:13px;color:#8B949E;margin-bottom:16px;">Setting up secrets &amp; browser tab</div>
+      <div style="display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
+        <div class="box" style="background:rgba(253,230,138,0.08);border:1px solid rgba(253,230,138,0.2);">
+          <div class="icon">📄</div>
+          <div class="name" style="color:#FDE68A;">.env file</div>
+          <div class="desc">gemini=AIza...</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="box" style="background:rgba(253,230,138,0.08);border:1px solid rgba(253,230,138,0.2);">
+          <div class="icon">🔑</div>
+          <div class="name" style="color:#FDE68A;">GOOGLE_API_KEY</div>
+          <div class="desc">env variable</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="box" style="background:rgba(253,230,138,0.08);border:1px solid rgba(253,230,138,0.2);">
+          <div class="icon">🤖</div>
+          <div class="name" style="color:#FDE68A;">Gemini</div>
+          <div class="desc">auto-reads it</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;justify-content:center;">
+        <div style="background:#1C1917;border:1px solid #30363D;border-radius:8px;padding:6px 14px;display:flex;align-items:center;gap:8px;font-size:12px;">
+          <span>😎</span><span style="color:#C9D1D9;">Chat bot</span>
+          <div style="display:flex;gap:5px;margin-left:6px;">
+            <div style="width:10px;height:10px;border-radius:50%;background:#FF5F56;"></div>
+            <div style="width:10px;height:10px;border-radius:50%;background:#FFBD2E;"></div>
+            <div style="width:10px;height:10px;border-radius:50%;background:#27C93F;"></div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:#484F58;">← browser tab looks like this</div>
+      </div>
+    `,
+  },
+  {
+    title: "🧠 Session State",
+    color: "#C4B5FD",
+    lines: [
+      { n: 8,  code: "if 'conv' not in st.session_state:" },
+      { n: 9,  code: "    st.session_state['conv'] = []" },
+      { n: 10, code: "    st.session_state['memory'] = []" },
+      { n: 11, code: '    st.session_state[\'memory\'].append(("system","act like a 5 years old child"))' },
+    ],
+    visual: `
+      <div style="text-align:center;font-size:13px;color:#8B949E;margin-bottom:14px;">Why 2 lists? What's the difference?</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="flex:1;min-width:155px;background:rgba(196,181,253,0.07);border:1px solid rgba(196,181,253,0.2);border-radius:12px;padding:14px;">
+          <div style="color:#C4B5FD;font-weight:700;font-size:13px;margin-bottom:8px;">💬 conv</div>
+          <div style="font-size:11px;color:#8B949E;line-height:1.6;">For <strong style="color:#C9D1D9;">displaying</strong> on screen<br>Format: dict</div>
+          <div style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#79C0FF;background:#0D1117;padding:8px;border-radius:6px;line-height:1.7;">
+            {"role":"user",<br>&nbsp;"content":"hi"}<br>{"role":"ai",<br>&nbsp;"content":"hello"}
+          </div>
+        </div>
+        <div style="flex:1;min-width:155px;background:rgba(196,181,253,0.07);border:1px solid rgba(196,181,253,0.2);border-radius:12px;padding:14px;">
+          <div style="color:#C4B5FD;font-weight:700;font-size:13px;margin-bottom:8px;">🧠 memory</div>
+          <div style="font-size:11px;color:#8B949E;line-height:1.6;">For <strong style="color:#C9D1D9;">AI context</strong><br>Format: tuple</div>
+          <div style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#79C0FF;background:#0D1117;padding:8px;border-radius:6px;line-height:1.7;">
+            ("system","act<br>&nbsp;like a child")<br>("user","hi")<br>("ai","hello!")
+          </div>
+        </div>
+      </div>
+      <div style="background:rgba(196,181,253,0.06);border:1px dashed rgba(196,181,253,0.25);border-radius:9px;padding:10px 14px;font-size:11px;color:#8B949E;text-align:center;line-height:1.7;">
+        ⚡ Streamlit <strong style="color:#C9D1D9;">reruns the whole script</strong> on every interaction.<br>
+        <code style="color:#79C0FF;font-size:10px;">session_state</code> keeps data <strong style="color:#C4B5FD;">alive</strong> between reruns.
+      </div>
+    `,
+  },
+  {
+    title: "🖥️ Display History",
+    color: "#FBCFE8",
+    lines: [
+      { n: 12, code: "for msg in st.session_state['conv']:" },
+      { n: 13, code: '    with st.chat_message(msg["role"]):' },
+      { n: 14, code: '        st.write(msg["content"])' },
+    ],
+    visual: `
+      <div style="text-align:center;font-size:13px;color:#8B949E;margin-bottom:14px;">Loop recreates full chat UI on every rerun</div>
+      <div class="bubble-demo">
+        <div class="bubble" style="justify-content:flex-end;">
+          <div class="bubble-inner" style="background:rgba(251,207,232,0.1);border:1px solid rgba(251,207,232,0.18);">
+            <span>👤</span><span style="color:#C9D1D9;font-size:12px;">What is 2+2?</span>
+          </div>
+        </div>
+        <div class="bubble" style="justify-content:flex-start;">
+          <div class="bubble-inner" style="background:rgba(196,181,253,0.08);border:1px solid rgba(196,181,253,0.18);">
+            <span>🤖</span><span style="color:#C9D1D9;font-size:12px;">Four! 🎉</span>
+          </div>
+        </div>
+        <div class="bubble" style="justify-content:flex-end;">
+          <div class="bubble-inner" style="background:rgba(251,207,232,0.1);border:1px solid rgba(251,207,232,0.18);">
+            <span>👤</span><span style="color:#C9D1D9;font-size:12px;">Tell me a joke</span>
+          </div>
+        </div>
+        <div class="bubble" style="justify-content:flex-start;">
+          <div class="bubble-inner" style="background:rgba(196,181,253,0.08);border:1px solid rgba(196,181,253,0.18);">
+            <span>🤖</span><span style="color:#C9D1D9;font-size:12px;">Why did the cat...</span>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:11px;color:#484F58;margin-top:8px;">
+        ↑ Each bubble = one loop iteration of <code style="color:#79C0FF;font-size:10px;">conv</code>
+      </div>
+    `,
+  },
+  {
+    title: "⌨️ User Input",
+    color: "#BAE6FD",
+    lines: [
+      { n: 15, code: 'prompt = st.chat_input("Type your message")' },
+      { n: 16, code: "if prompt:" },
+      { n: 17, code: '    st.session_state[\'conv\'].append({"role":"user","content":prompt})' },
+      { n: 18, code: '    st.session_state[\'memory\'].append(("user",prompt))' },
+      { n: 19, code: '    with st.chat_message("user"):' },
+      { n: 20, code: "        st.write(prompt)" },
+    ],
+    visual: `
+      <div style="text-align:center;font-size:13px;color:#8B949E;margin-bottom:14px;">When user types &amp; hits Enter…</div>
+      ${[
+        ["⌨️","1","User types message","prompt = \"Hello AI!\""],
+        ["💾","2","Saved to conv (display)","{role:\"user\", content:\"Hello AI!\"}"],
+        ["🧠","3","Saved to memory (AI)","(\"user\", \"Hello AI!\")"],
+        ["👤","4","Shown instantly in UI","User sees their bubble right away"],
+      ].map(([icon,step,label,detail])=>`
+        <div class="step-row">
+          <div class="step-num" style="background:rgba(186,230,253,0.12);border:1px solid rgba(186,230,253,0.28);color:#BAE6FD;">${step}</div>
+          <div class="step-body" style="background:rgba(186,230,253,0.05);border:1px solid rgba(186,230,253,0.1);">
+            <div class="step-title">${icon} ${label}</div>
+            <div class="step-detail">${detail}</div>
+          </div>
+        </div>`).join("")}
+    `,
+  },
+  {
+    title: "🤖 AI Response",
+    color: "#FCA5A5",
+    lines: [
+      { n: 21, code: '    model = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite")' },
+      { n: 22, code: "    response = model.invoke(st.session_state['memory'])" },
+      { n: 23, code: '    with st.chat_message("ai"):' },
+      { n: 24, code: "        st.write(response.content)" },
+      { n: 25, code: '    st.session_state[\'conv\'].append({"role":"ai","content":response.content})' },
+      { n: 26, code: '    st.session_state[\'memory\'].append(("ai",response.content))' },
+    ],
+    visual: `
+      <div style="text-align:center;font-size:13px;color:#8B949E;margin-bottom:14px;">Calling Gemini &amp; handling the reply</div>
+      <div style="display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+        <div class="box" style="background:rgba(252,165,165,0.08);border:1px solid rgba(252,165,165,0.2);">
+          <div class="icon">🧠</div>
+          <div class="name" style="color:#FCA5A5;">memory list</div>
+          <div class="desc">full history</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="box" style="background:rgba(252,165,165,0.08);border:1px solid rgba(252,165,165,0.2);">
+          <div class="icon">⚡</div>
+          <div class="name" style="color:#FCA5A5;">Gemini API</div>
+          <div class="desc">flash-lite</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="box" style="background:rgba(252,165,165,0.08);border:1px solid rgba(252,165,165,0.2);">
+          <div class="icon">📤</div>
+          <div class="name" style="color:#FCA5A5;">response</div>
+          <div class="desc">.content</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <div class="highlight-box" style="flex:1;background:rgba(252,165,165,0.06);border:1px solid rgba(252,165,165,0.15);">
+          💬 Shown in<br><strong style="color:#C9D1D9;">chat bubble</strong>
+        </div>
+        <div class="highlight-box" style="flex:1;background:rgba(252,165,165,0.06);border:1px solid rgba(252,165,165,0.15);">
+          💾 Saved to<br><strong style="color:#C9D1D9;">conv + memory</strong>
+        </div>
+      </div>
+      <div style="background:rgba(252,165,165,0.05);border:1px dashed rgba(252,165,165,0.22);border-radius:9px;padding:10px 14px;font-size:11px;color:#8B949E;text-align:center;line-height:1.7;">
+        Saving AI reply to <code style="color:#79C0FF;font-size:10px;">memory</code> = model remembers what it said next turn 🔁
+      </div>
+    `,
+  },
+];
+
+let current = 0;
+
+function render() {
+  // Tabs
+  const tabsEl = document.getElementById("tabs");
+  tabsEl.innerHTML = sections.map((s, i) => `
+    <button class="tab ${i===current?"active":""}"
+      style="${i===current?`border-color:${s.color};color:${s.color};background:${s.color}18;`:""}"
+      onclick="go(${i})">${s.title}</button>
+  `).join("");
+
+  // Content
+  const s = sections[current];
+  document.getElementById("main").innerHTML = `
+    <div class="section active">
+      <!-- Visual card -->
+      <div class="visual-card" style="background:${s.color}0d;border-color:${s.color}28;">
+        ${s.visual}
+      </div>
+
+      <!-- Code block -->
+      <div class="code-card">
+        <div class="code-header">Code — ${s.title}</div>
+        ${s.lines.map((l,i)=>`
+          <div class="code-line" ${i===s.lines.length-1?"style='border-bottom:none'":""}>
+            <span class="line-num">${l.n}</span>
+            <span class="line-code">${escHtml(l.code)}</span>
+          </div>`).join("")}
+      </div>
+
+      <!-- Nav -->
+      <div class="nav-row">
+        <button class="nav-btn" onclick="go(${current-1})" ${current===0?"disabled":""}>← Previous</button>
+        <span class="page-counter">${current+1} / ${sections.length}</span>
+        <button class="nav-btn" onclick="go(${current+1})" ${current===sections.length-1?"disabled":""}>Next →</button>
+      </div>
+    </div>
+  `;
+}
+
+function go(i) {
+  if (i < 0 || i >= sections.length) return;
+  current = i;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function escHtml(t) {
+  return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+render();
+</script>
+</body>
+</html>

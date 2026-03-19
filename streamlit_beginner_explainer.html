@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Streamlit Chatbot — Beginner Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #0f1117;
+  color: #e8eaf0;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, #1a1f2e 0%, #0f1117 100%);
+  border-bottom: 2px solid #2a2f3e;
+  padding: 20px 28px;
+  display: flex; align-items: center; gap: 16px;
+}
+.header-icon {
+  font-size: 36px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  width: 56px; height: 56px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.header h1 { font-size: 20px; font-weight: 900; color: #fff; }
+.header p  { font-size: 13px; color: #8892a4; margin-top: 3px; }
+.badge {
+  margin-left: auto;
+  background: linear-gradient(135deg, #11998e, #38ef7d);
+  color: #000; font-weight: 800; font-size: 11px;
+  padding: 5px 12px; border-radius: 20px;
+  white-space: nowrap;
+}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap {
+  background: #1a1f2e;
+  border-bottom: 1px solid #2a2f3e;
+  padding: 14px 28px;
+  display: flex; align-items: center; gap: 14px;
+}
+.progress-track {
+  flex: 1; height: 6px; background: #2a2f3e;
+  border-radius: 3px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+.progress-label { font-size: 12px; color: #8892a4; white-space: nowrap; font-weight: 700; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex; gap: 6px; padding: 14px 28px;
+  overflow-x: auto; background: #1a1f2e;
+  border-bottom: 1px solid #2a2f3e;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 8px 16px; border-radius: 24px;
+  border: 2px solid #2a2f3e;
+  background: transparent; color: #8892a4;
+  font-family: 'Nunito', sans-serif;
+  font-size: 12px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  transition: all 0.2s;
+}
+.tab:hover { border-color: #3a4050; color: #c0c8d8; }
+.tab.active { color: #fff; }
+
+/* ── MAIN ── */
+main {
+  max-width: 760px; margin: 0 auto;
+  padding: 28px 20px 80px;
+  display: flex; flex-direction: column; gap: 22px;
+}
+
+/* ── SECTION CARD ── */
+.section { display: none; flex-direction: column; gap: 20px; }
+.section.active { display: flex; animation: popIn 0.3s ease; }
+@keyframes popIn {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── SECTION TITLE ── */
+.sec-title {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 2px;
+}
+.sec-emoji { font-size: 32px; }
+.sec-name { font-size: 22px; font-weight: 900; }
+.sec-tagline { font-size: 13px; color: #8892a4; margin-top: 3px; font-weight: 600; }
+
+/* ── ANALOGY BOX ── */
+.analogy {
+  background: #1e2333;
+  border-left: 4px solid;
+  border-radius: 0 12px 12px 0;
+  padding: 16px 18px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.analogy-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+.analogy-label {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.09em;
+  text-transform: uppercase; margin-bottom: 5px;
+}
+.analogy-text { font-size: 13px; color: #c0c8d8; line-height: 1.7; }
+.analogy-text strong { color: #fff; }
+
+/* ── VISUAL CARD ── */
+.visual-card {
+  border-radius: 16px;
+  border: 2px solid;
+  padding: 22px;
+  background: #13161f;
+}
+.visual-card h3 {
+  font-size: 12px; font-weight: 800; letter-spacing: 0.09em;
+  text-transform: uppercase; color: #8892a4; margin-bottom: 16px;
+}
+
+/* ── CODE CARD ── */
+.code-card {
+  background: #0d1117;
+  border: 2px solid #2a2f3e;
+  border-radius: 14px; overflow: hidden;
+}
+.code-header {
+  background: #1a1f2e;
+  padding: 10px 16px;
+  font-size: 11px; font-weight: 800;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: #8892a4; border-bottom: 1px solid #2a2f3e;
+  display: flex; align-items: center; gap: 8px;
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.code-line {
+  display: flex; align-items: stretch;
+  border-bottom: 1px solid #1a1f2e;
+}
+.code-line:last-child { border-bottom: none; }
+.ln {
+  width: 44px; text-align: right; padding: 8px 12px;
+  color: #3a4050; font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  background: #0d1117; border-right: 1px solid #1a1f2e;
+  flex-shrink: 0;
+}
+.lc {
+  padding: 8px 16px;
+  font-size: 12px; color: #a8b4c8;
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1.5; white-space: pre-wrap; word-break: break-all;
+  flex: 1;
+}
+
+/* ── WHAT IT DOES ── */
+.what-list { display: flex; flex-direction: column; gap: 10px; }
+.what-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: #1a1f2e; border-radius: 12px; padding: 13px 15px;
+}
+.what-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; flex-shrink: 0;
+}
+.what-content {}
+.what-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.what-detail { font-size: 12px; color: #8892a4; line-height: 1.6; }
+.what-detail code { color: #79c0ff; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+/* ── FLOW DIAGRAM ── */
+.flow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.flow-box {
+  border-radius: 12px; padding: 12px 16px;
+  text-align: center; border: 2px solid;
+}
+.flow-box .fi { font-size: 24px; margin-bottom: 6px; }
+.flow-box .ft { font-size: 11px; font-weight: 800; }
+.flow-box .fd { font-size: 10px; color: #8892a4; margin-top: 2px; }
+.flow-arrow { font-size: 20px; color: #3a4050; }
+
+/* ── MEMORY DEMO ── */
+.mem-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.mem-table th {
+  background: #1a1f2e; padding: 9px 12px;
+  font-size: 10px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.08em; color: #8892a4; text-align: left;
+}
+.mem-table td {
+  padding: 9px 12px; border-top: 1px solid #1a1f2e;
+  font-family: 'JetBrains Mono', monospace; color: #c0c8d8;
+  font-size: 11px;
+}
+.mem-table tr:hover td { background: #1a1f2e; }
+
+/* ── CHAT DEMO ── */
+.chat-demo {
+  background: #0d1117; border-radius: 12px;
+  padding: 14px; border: 1px solid #1a1f2e;
+}
+.chat-bubble { display: flex; margin-bottom: 10px; }
+.chat-bubble:last-child { margin-bottom: 0; }
+.bubble-content {
+  display: flex; align-items: flex-start; gap: 8px;
+  max-width: 80%; border-radius: 12px; padding: 10px 14px;
+}
+.bubble-text { font-size: 12px; line-height: 1.6; }
+.bubble-role { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px; }
+
+/* ── KEY INSIGHT ── */
+.insight {
+  border-radius: 12px; padding: 16px 18px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.insight-icon { font-size: 24px; flex-shrink: 0; }
+.insight-title { font-size: 13px; font-weight: 800; margin-bottom: 5px; }
+.insight-text { font-size: 12px; line-height: 1.7; color: #c0c8d8; }
+.insight-text strong { color: #fff; }
+.insight-text code { color: #79c0ff; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+/* ── NAV ── */
+.nav-row { display: flex; justify-content: space-between; align-items: center; }
+.nav-btn {
+  padding: 11px 24px; border-radius: 12px;
+  border: 2px solid #2a2f3e; background: #1a1f2e;
+  color: #e8eaf0; font-family: 'Nunito', sans-serif;
+  font-size: 13px; font-weight: 800; cursor: pointer;
+  transition: all 0.2s;
+}
+.nav-btn:hover:not(:disabled) { background: #2a2f3e; }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+.page-dots { display: flex; gap: 7px; }
+.page-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #2a2f3e; cursor: pointer; transition: all 0.2s;
+}
+.page-dot.active { width: 22px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🤖</div>
+  <div>
+    <h1>Streamlit Chatbot — Beginner's Guide</h1>
+    <p>Every line explained simply, with real-world analogies</p>
+  </div>
+  <div class="badge">🎓 Beginner Friendly</div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="pbar" style="width:16.6%"></div></div>
+  <div class="progress-label" id="plabel">1 of 6</div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<main id="main"></main>
+
+<script>
+const C = {
+  green:  { main:"#11998e", light:"rgba(17,153,142,0.12)", border:"rgba(17,153,142,0.3)" },
+  yellow: { main:"#f7b731", light:"rgba(247,183,49,0.1)",  border:"rgba(247,183,49,0.3)" },
+  purple: { main:"#a55eea", light:"rgba(165,94,234,0.1)",  border:"rgba(165,94,234,0.3)" },
+  pink:   { main:"#fc5c7d", light:"rgba(252,92,125,0.1)",  border:"rgba(252,92,125,0.3)" },
+  blue:   { main:"#4facfe", light:"rgba(79,172,254,0.1)",  border:"rgba(79,172,254,0.3)" },
+  orange: { main:"#f7971e", light:"rgba(247,151,30,0.1)",  border:"rgba(247,151,30,0.3)" },
+};
+
+const sections = [
+{
+  title:"📦 Imports",
+  emoji:"📦",
+  name:"Importing Libraries",
+  tagline:"Before cooking, you need your ingredients. Imports bring in tools you'll use.",
+  color: C.green,
+  analogy: {
+    icon:"🧰",
+    label:"Real Life Analogy",
+    text:`Imagine you're building a house. Before starting, you bring a <strong>toolbox</strong> (streamlit), a <strong>key safe</strong> (dotenv), a <strong>file cabinet</strong> (os), and an <strong>AI assistant</strong> (LangChain Gemini). You can't build without your tools!`
+  },
+  lines:[
+    {n:1, c:"import streamlit as st"},
+    {n:2, c:"from dotenv import load_dotenv"},
+    {n:3, c:"import os"},
+    {n:4, c:"from langchain_google_genai import ChatGoogleGenerativeAI"},
+  ],
+  whats:[
+    { icon:"🌐", title:"import streamlit as st", detail:"Streamlit turns Python code into a website. 'as st' means we can type st.something instead of the full name — just a shortcut." },
+    { icon:"🔐", title:"from dotenv import load_dotenv", detail:"dotenv reads a hidden .env file where you store secret keys (like passwords). We import just the one function we need: load_dotenv." },
+    { icon:"🖥️", title:"import os", detail:"Python's built-in tool to talk to the operating system — like reading environment variables (hidden system-level values)." },
+    { icon:"🤖", title:"from langchain_google_genai import ChatGoogleGenerativeAI", detail:"This imports the Gemini AI model wrapper. LangChain is a library that makes connecting to AI models super easy." },
+  ],
+  visual: `
+    <h3>What gets loaded</h3>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      ${[["🌐","streamlit","Builds the\nweb UI"],["🔐","dotenv","Reads secret\nAPI keys"],["🖥️","os","Talks to the\noperating system"],["🤖","LangChain","Connects to\nGemini AI"]].map(([i,n,d])=>`
+      <div style="background:rgba(17,153,142,0.1);border:2px solid rgba(17,153,142,0.25);border-radius:14px;padding:16px 14px;text-align:center;min-width:110px;flex:1;">
+        <div style="font-size:30px;margin-bottom:8px;">${i}</div>
+        <div style="font-size:12px;font-weight:800;color:#11998e;">${n}</div>
+        <div style="font-size:11px;color:#8892a4;margin-top:4px;white-space:pre;">${d}</div>
+      </div>`).join("")}
+    </div>
+  `,
+},
+
+{
+  title:"⚙️ Setup",
+  emoji:"⚙️",
+  name:"App Configuration",
+  tagline:"Load the API key and configure the browser tab — done once at startup.",
+  color: C.yellow,
+  analogy:{
+    icon:"🏠",
+    label:"Real Life Analogy",
+    text:`Like before opening a shop — you <strong>unlock the safe</strong> to get your keys (load_dotenv), put the key in the <strong>cash register</strong> (set the API key), then hang your <strong>shop sign</strong> outside (set page title & icon). All setup before customers arrive.`
+  },
+  lines:[
+    {n:5, c:"load_dotenv()"},
+    {n:6, c:"os.environ['GOOGLE_API_KEY'] = os.getenv('gemini')"},
+    {n:7, c:'st.set_page_config(page_title="Chat bot", page_icon="😎")'},
+  ],
+  whats:[
+    { icon:"📄", title:"load_dotenv()", detail:"Opens your .env file (a hidden file on your computer) and loads all the variables inside it into memory. Example .env file contains: gemini=AIzaSy..." },
+    { icon:"🔑", title:"os.environ['GOOGLE_API_KEY'] = ...", detail:"Takes the 'gemini' value from the .env file and stores it as 'GOOGLE_API_KEY'. The Gemini library automatically looks for this exact variable name to log in." },
+    { icon:"🌐", title:'st.set_page_config(...)', detail:"Customizes what appears in the browser tab. page_title = the text in the tab. page_icon = the small emoji shown as the favicon." },
+  ],
+  visual:`
+    <h3>How the API key travels</h3>
+    <div class="flow">
+      <div class="flow-box" style="background:rgba(247,183,49,0.1);border-color:rgba(247,183,49,0.3);">
+        <div class="fi">📄</div><div class="ft" style="color:#f7b731;">.env file</div>
+        <div class="fd">gemini=AIza...</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="background:rgba(247,183,49,0.1);border-color:rgba(247,183,49,0.3);">
+        <div class="fi">🔑</div><div class="ft" style="color:#f7b731;">GOOGLE_API_KEY</div>
+        <div class="fd">environment var</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="background:rgba(247,183,49,0.1);border-color:rgba(247,183,49,0.3);">
+        <div class="fi">🤖</div><div class="ft" style="color:#f7b731;">Gemini</div>
+        <div class="fd">reads it automatically</div>
+      </div>
+    </div>
+    <div style="margin-top:18px;text-align:center;">
+      <div style="background:#1a1f2e;border:2px solid #2a2f3e;border-radius:10px;padding:8px 16px;display:inline-flex;align-items:center;gap:10px;font-size:13px;">
+        <span>😎</span><span>Chat bot</span>
+        <div style="display:flex;gap:5px;margin-left:8px;">
+          <div style="width:11px;height:11px;border-radius:50%;background:#ff5f56;"></div>
+          <div style="width:11px;height:11px;border-radius:50%;background:#ffbd2e;"></div>
+          <div style="width:11px;height:11px;border-radius:50%;background:#27c93f;"></div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#8892a4;margin-top:8px;">↑ This is how your browser tab looks</div>
+    </div>
+  `,
+},
+
+{
+  title:"🧠 Session State",
+  emoji:"🧠",
+  name:"Session State & Memory",
+  tagline:"Streamlit forgets everything on each rerun. Session state fixes that.",
+  color: C.purple,
+  analogy:{
+    icon:"📓",
+    label:"Real Life Analogy",
+    text:`Imagine a teacher who <strong>forgets everything</strong> after each class. To remember students, they keep a <strong>notebook</strong>. That notebook is <code>session_state</code> — it keeps data even when the class (script) reruns. The first entry is always the teacher's instructions: <strong>"act like a 5 year old child."</strong>`
+  },
+  lines:[
+    {n:8,  c:"if 'conv' not in st.session_state:"},
+    {n:9,  c:"    st.session_state['conv'] = []"},
+    {n:10, c:"    st.session_state['memory'] = []"},
+    {n:11, c:'    st.session_state[\'memory\'].append(("system","act like a 5 years old child"))'},
+  ],
+  whats:[
+    { icon:"❓", title:"if 'conv' not in session_state:", detail:"This checks — 'Does the conv list already exist?' If yes, skip. If no (first time app runs), create everything fresh. Without this check, every rerun would wipe the chat!" },
+    { icon:"💬", title:"session_state['conv'] = []", detail:"Creates an empty list called conv. This stores messages for DISPLAY. Each message is a dict: {role: 'user', content: 'hello'}." },
+    { icon:"🗂️", title:"session_state['memory'] = []", detail:"Creates an empty list called memory. This stores messages for the AI MODEL. Format is different — tuples: ('user', 'hello'). The AI needs this format." },
+    { icon:"🧒", title:'memory.append(("system","act like..."))', detail:"Adds a secret instruction to memory. This is called a SYSTEM PROMPT — the user never sees it, but it tells the AI how to behave. Like giving an actor their character brief." },
+  ],
+  visual:`
+    <h3>conv vs memory — what's the difference?</h3>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:160px;background:rgba(165,94,234,0.08);border:2px solid rgba(165,94,234,0.25);border-radius:14px;padding:16px;">
+        <div style="color:#a55eea;font-size:16px;font-weight:900;margin-bottom:10px;">💬 conv</div>
+        <div style="font-size:12px;color:#c0c8d8;margin-bottom:10px;line-height:1.6;">Used to <strong style="color:#fff;">show messages</strong> on screen. Stores dicts.</div>
+        <div style="background:#0d1117;border-radius:8px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#79c0ff;line-height:1.8;">
+          {"role": "user",<br>&nbsp;"content": "hi"}<br>{"role": "ai",<br>&nbsp;"content": "hello!"}
+        </div>
+      </div>
+      <div style="flex:1;min-width:160px;background:rgba(165,94,234,0.08);border:2px solid rgba(165,94,234,0.25);border-radius:14px;padding:16px;">
+        <div style="color:#a55eea;font-size:16px;font-weight:900;margin-bottom:10px;">🧠 memory</div>
+        <div style="font-size:12px;color:#c0c8d8;margin-bottom:10px;line-height:1.6;">Used as <strong style="color:#fff;">AI's context</strong>. Stores tuples.</div>
+        <div style="background:#0d1117;border-radius:8px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#79c0ff;line-height:1.8;">
+          ("system", "act like<br>&nbsp;a child")<br>("user", "hi")<br>("ai", "hello!")
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:14px;background:rgba(165,94,234,0.07);border:2px dashed rgba(165,94,234,0.3);border-radius:10px;padding:12px 16px;font-size:12px;color:#c0c8d8;text-align:center;line-height:1.7;">
+      ⚡ Streamlit <strong style="color:#fff;">reruns the whole .py file</strong> every time you click or type anything.<br>
+      Without <code style="color:#a55eea;font-size:11px;">session_state</code>, all your chat messages would disappear on every rerun!
+    </div>
+  `,
+},
+
+{
+  title:"🖥️ Show History",
+  emoji:"🖥️",
+  name:"Displaying Chat History",
+  tagline:"Every rerun, this loop rebuilds all the chat bubbles from scratch.",
+  color: C.pink,
+  analogy:{
+    icon:"📽️",
+    label:"Real Life Analogy",
+    text:`Imagine a movie that <strong>replays itself from the beginning</strong> every time you press play — but super fast. Each time Streamlit reruns, this loop replays all previous messages on screen. It's like <strong>rebuilding a LEGO tower</strong> from your saved instructions every single time.`
+  },
+  lines:[
+    {n:12, c:"for msg in st.session_state['conv']:"},
+    {n:13, c:'    with st.chat_message(msg["role"]):'},
+    {n:14, c:'        st.write(msg["content"])'},
+  ],
+  whats:[
+    { icon:"🔁", title:'for msg in session_state["conv"]:', detail:"Loops through every saved message in the conv list. First run: conv is empty, so nothing shows. After 1 chat: it loops twice (1 user + 1 AI). After 10 chats: it loops 20 times." },
+    { icon:"🗨️", title:'with st.chat_message(msg["role"]):', detail:"Creates a styled chat bubble. If role is 'user' → right-aligned bubble with person icon. If role is 'ai' → left-aligned bubble with robot icon. Streamlit handles all the styling!" },
+    { icon:"✍️", title:'st.write(msg["content"])', detail:"Puts the actual message text inside the bubble. st.write() is smart — it can render plain text, markdown, tables, even charts." },
+  ],
+  visual:`
+    <h3>What the loop produces</h3>
+    <div class="chat-demo">
+      ${[
+        {role:"user", msg:"What is 2 + 2?", bg:"rgba(79,172,254,0.1)", bc:"rgba(79,172,254,0.2)"},
+        {role:"ai",   msg:"Four! 🎉 That's easy peasy!", bg:"rgba(165,94,234,0.1)", bc:"rgba(165,94,234,0.2)"},
+        {role:"user", msg:"Tell me a joke", bg:"rgba(79,172,254,0.1)", bc:"rgba(79,172,254,0.2)"},
+        {role:"ai",   msg:"Why did the cat sit on the computer? To keep an eye on the mouse! 😹", bg:"rgba(165,94,234,0.1)", bc:"rgba(165,94,234,0.2)"},
+      ].map((b,i)=>`
+        <div class="chat-bubble" style="justify-content:${b.role==='user'?'flex-end':'flex-start'}">
+          <div class="bubble-content" style="background:${b.bg};border:1.5px solid ${b.bc};flex-direction:${b.role==='user'?'row-reverse':'row'}">
+            <span style="font-size:18px;">${b.role==='user'?'👤':'🤖'}</span>
+            <div>
+              <div class="bubble-role" style="color:${b.role==='user'?'#4facfe':'#a55eea'};">${b.role}</div>
+              <div class="bubble-text" style="color:#c0c8d8;">${b.msg}</div>
+            </div>
+          </div>
+        </div>`).join("")}
+    </div>
+    <div style="margin-top:10px;font-size:11px;color:#8892a4;text-align:center;">↑ Each row above = one loop iteration reading from <code style="color:#79c0ff;">conv</code></div>
+  `,
+},
+
+{
+  title:"⌨️ User Input",
+  emoji:"⌨️",
+  name:"Handling User Input",
+  tagline:"Captures what the user typed, saves it in two places, and shows it instantly.",
+  color: C.blue,
+  analogy:{
+    icon:"📮",
+    label:"Real Life Analogy",
+    text:`Like a <strong>post office</strong> — when you drop a letter (type a message), it makes <strong>two copies</strong>: one goes to the <strong>display board</strong> (conv) so everyone can see it, and one goes to the <strong>AI's inbox</strong> (memory) so it can reply. Then it <strong>posts your letter on the board instantly</strong> without waiting.`
+  },
+  lines:[
+    {n:15, c:'prompt = st.chat_input("Type your message")'},
+    {n:16, c:"if prompt:"},
+    {n:17, c:'    st.session_state[\'conv\'].append({"role":"user","content":prompt})'},
+    {n:18, c:'    st.session_state[\'memory\'].append(("user",prompt))'},
+    {n:19, c:'    with st.chat_message("user"):'},
+    {n:20, c:"        st.write(prompt)"},
+  ],
+  whats:[
+    { icon:"📥", title:'prompt = st.chat_input("Type your message")', detail:"Renders the input box at the bottom of the screen. If user hasn't typed yet: prompt = None. When user types & hits Enter: prompt = their text." },
+    { icon:"✅", title:"if prompt:", detail:"Only runs the code below IF the user actually typed something. 'if prompt' is the same as 'if prompt is not None and not empty'. Guards against empty submissions." },
+    { icon:"💾", title:'conv.append({"role":"user","content":prompt})', detail:"Saves the user message to conv (for display). Uses dict format so we can check role later when looping." },
+    { icon:"🧠", title:'memory.append(("user", prompt))', detail:"Saves the user message to memory (for the AI). Uses tuple format that LangChain's invoke() expects." },
+    { icon:"👤", title:'st.chat_message("user") + st.write(prompt)', detail:"Immediately shows the user's message as a chat bubble. Good UX — users see their own message right away without waiting for the AI." },
+  ],
+  visual:`
+    <h3>What happens when you press Enter</h3>
+    <div class="what-list">
+      ${[
+        ["1","⌨️","You type & press Enter","prompt = \"Hello AI!\""],
+        ["2","💾","Saved to conv (for display)","{role:'user', content:'Hello AI!'}"],
+        ["3","🧠","Saved to memory (for AI)","('user', 'Hello AI!')"],
+        ["4","👤","Your bubble appears instantly","No waiting — shows right away"],
+      ].map(([n,i,t,d])=>`
+        <div style="display:flex;gap:12px;align-items:center;background:#1a1f2e;border-radius:12px;padding:12px 14px;">
+          <div style="width:30px;height:30px;border-radius:50%;background:rgba(79,172,254,0.15);border:2px solid rgba(79,172,254,0.3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#4facfe;flex-shrink:0;">${n}</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#fff;">${i} ${t}</div>
+            <div style="font-size:11px;color:#8892a4;font-family:'JetBrains Mono',monospace;margin-top:3px;">${d}</div>
+          </div>
+        </div>`).join("")}
+    </div>
+  `,
+},
+
+{
+  title:"🤖 AI Reply",
+  emoji:"🤖",
+  name:"Getting & Saving AI Response",
+  tagline:"Send the full history to Gemini, get a reply, show it, and save it.",
+  color: C.orange,
+  analogy:{
+    icon:"📞",
+    label:"Real Life Analogy",
+    text:`Like calling a <strong>customer support agent</strong> who has a <strong>full transcript</strong> of everything said before. You don't just send the latest message — you send the <strong>entire conversation</strong> (memory). The agent reads it all, replies, and you <strong>write their reply in your notebook</strong> for next time.`
+  },
+  lines:[
+    {n:21, c:'    model = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite")'},
+    {n:22, c:"    response = model.invoke(st.session_state['memory'])"},
+    {n:23, c:'    with st.chat_message("ai"):'},
+    {n:24, c:"        st.write(response.content)"},
+    {n:25, c:'    st.session_state[\'conv\'].append({"role":"ai","content":response.content})'},
+    {n:26, c:'    st.session_state[\'memory\'].append(("ai",response.content))'},
+  ],
+  whats:[
+    { icon:"⚡", title:'ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite")', detail:"Creates the Gemini AI model object. 'gemini-2.5-flash-lite' is a fast, lightweight version. It auto-picks up GOOGLE_API_KEY from the environment." },
+    { icon:"🚀", title:"model.invoke(memory)", detail:"Sends the ENTIRE conversation history to Gemini — all messages since the start, including the system prompt. This is what gives the AI memory across turns." },
+    { icon:"🤖", title:'st.chat_message("ai") + st.write(response.content)', detail:"Shows the AI's reply in a left-side chat bubble. response.content is the text string inside LangChain's response object." },
+    { icon:"💾", title:"Save to conv AND memory", detail:"Saves the AI reply to both lists — conv (so it shows next time the page reruns) and memory (so the AI remembers what it said on the next question)." },
+  ],
+  visual:`
+    <h3>The full AI round-trip</h3>
+    <div class="flow" style="margin-bottom:18px;">
+      <div class="flow-box" style="background:rgba(247,151,30,0.1);border-color:rgba(247,151,30,0.3);">
+        <div class="fi">🧠</div><div class="ft" style="color:#f7971e;">memory list</div><div class="fd">full history</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="background:rgba(247,151,30,0.1);border-color:rgba(247,151,30,0.3);">
+        <div class="fi">⚡</div><div class="ft" style="color:#f7971e;">Gemini API</div><div class="fd">processes it</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="background:rgba(247,151,30,0.1);border-color:rgba(247,151,30,0.3);">
+        <div class="fi">📤</div><div class="ft" style="color:#f7971e;">response</div><div class="fd">.content = text</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:14px;">
+      <div style="flex:1;background:rgba(247,151,30,0.07);border:2px solid rgba(247,151,30,0.2);border-radius:12px;padding:12px;text-align:center;font-size:12px;color:#c0c8d8;">
+        🖥️ Shown on screen<br><strong style="color:#fff;">in a chat bubble</strong>
+      </div>
+      <div style="flex:1;background:rgba(247,151,30,0.07);border:2px solid rgba(247,151,30,0.2);border-radius:12px;padding:12px;text-align:center;font-size:12px;color:#c0c8d8;">
+        💾 Saved to both<br><strong style="color:#fff;">conv + memory</strong>
+      </div>
+    </div>
+    <div style="background:rgba(247,151,30,0.07);border:2px dashed rgba(247,151,30,0.3);border-radius:10px;padding:12px 16px;font-size:12px;color:#c0c8d8;text-align:center;line-height:1.7;">
+      💡 Why send ALL of memory? Because AI has <strong style="color:#fff;">no built-in memory</strong> between calls.<br>
+      Sending the full history is what makes it feel like a <strong style="color:#f7971e;">real conversation</strong>.
+    </div>
+  `,
+},
+];
+
+let cur = 0;
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function buildTabs(){
+  document.getElementById("tabs").innerHTML = sections.map((s,i)=>`
+    <button class="tab ${i===cur?"active":""}"
+      style="${i===cur?`border-color:${s.color.main};color:${s.color.main};background:${s.color.light};`:""}"
+      onclick="go(${i})">${s.title}</button>
+  `).join("");
+}
+
+function buildMain(){
+  const s = sections[cur];
+  const whatsHtml = s.whats.map((w,i)=>`
+    <div class="what-item">
+      <div class="what-num" style="background:${s.color.light};border:2px solid ${s.color.border};color:${s.color.main};">${w.icon}</div>
+      <div class="what-content">
+        <div class="what-title">${esc(w.title)}</div>
+        <div class="what-detail">${w.detail}</div>
+      </div>
+    </div>`).join("");
+
+  document.getElementById("main").innerHTML = `
+    <div class="section active">
+
+      <!-- Title -->
+      <div>
+        <div class="sec-title">
+          <div class="sec-emoji">${s.emoji}</div>
+          <div>
+            <div class="sec-name" style="color:${s.color.main};">${s.name}</div>
+            <div class="sec-tagline">${s.tagline}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analogy -->
+      <div class="analogy" style="border-color:${s.color.main};background:${s.color.light};">
+        <div class="analogy-icon">${s.analogy.icon}</div>
+        <div>
+          <div class="analogy-label" style="color:${s.color.main};">${s.analogy.label}</div>
+          <div class="analogy-text">${s.analogy.text}</div>
+        </div>
+      </div>
+
+      <!-- Visual -->
+      <div class="visual-card" style="border-color:${s.color.border};">${s.visual}</div>
+
+      <!-- What each line does -->
+      <div>
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.09em;color:#8892a4;margin-bottom:12px;">📖 What Each Line Does</div>
+        <div class="what-list">${whatsHtml}</div>
+      </div>
+
+      <!-- Code -->
+      <div class="code-card">
+        <div class="code-header">
+          <div class="dot" style="background:#ff5f56;"></div>
+          <div class="dot" style="background:#ffbd2e;"></div>
+          <div class="dot" style="background:#27c93f;"></div>
+          <span style="margin-left:6px;">Python Code — ${s.name}</span>
+        </div>
+        ${s.lines.map(l=>`
+          <div class="code-line">
+            <span class="ln">${l.n}</span>
+            <span class="lc">${esc(l.c)}</span>
+          </div>`).join("")}
+      </div>
+
+      <!-- Navigation -->
+      <div class="nav-row">
+        <button class="nav-btn" onclick="go(${cur-1})" ${cur===0?"disabled":""}>← Previous</button>
+        <div class="page-dots">
+          ${sections.map((_,i)=>`<div class="page-dot ${i===cur?"active":""}"
+            style="${i===cur?`background:${sections[cur].color.main};`:""}"
+            onclick="go(${i})"></div>`).join("")}
+        </div>
+        <button class="nav-btn" onclick="go(${cur+1})" ${cur===sections.length-1?"disabled":""}>Next →</button>
+      </div>
+    </div>
+  `;
+}
+
+function updateProgress(){
+  const pct = ((cur+1)/sections.length*100).toFixed(1);
+  document.getElementById("pbar").style.width = pct+"%";
+  document.getElementById("plabel").textContent = `${cur+1} of ${sections.length}`;
+}
+
+function go(i){
+  if(i<0||i>=sections.length) return;
+  cur = i;
+  buildTabs(); buildMain(); updateProgress();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+go(0);
+</script>
+</body>
+</html>
